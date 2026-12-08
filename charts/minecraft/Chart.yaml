@@ -1,0 +1,7 @@
+apiVersion: v2
+name: minecraft
+description: Project for deploying and managing minecraft server in k8s
+
+type: application
+
+version: 0.2.1

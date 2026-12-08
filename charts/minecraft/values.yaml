@@ -1,0 +1,48 @@
+platform:
+  motd: "Hello "
+image:
+  repository: "docker.io/itzg/minecraft-server"
+  digest: "sha256:b660e538bf8b25ea4a2608d667fab21e11c381cba66c85477bb466191b90f620"
+minecraft:
+  type: "PAPER"
+  version: "26.3"
+  paperBuild: "273"
+  eula: true
+  configRepo: "https://raw.githubusercontent.com/Shonz1/minecraft-default-configs/6aacbe6355508991ad47b07de8dc7ef1c49430a4"
+
+worlds:
+  survival:
+    enabled: true
+    gamemode: "survival"
+    jvm:
+      initialMemory: "512M"
+      maxMemory: "1400M"
+    resources:
+      requests:
+        cpu: "500m"
+        memory: "1536Mi"
+      limits:
+        cpu: "1500m"
+        memory: "2048Mi"
+    storage:
+      storageClass: "local-path"
+      size: "10Gi"
+    probes:
+      startupProbe:
+        exec:
+          command: ["mc-health"]
+        periodSeconds: 10
+        timeoutSeconds: 10
+        failureThreshold: 60
+      readinessProbe:
+        exec:
+          command: ["mc-health"]
+        periodSeconds: 10
+        timeoutSeconds: 10
+        failureThreshold: 3
+      livenessProbe:
+        exec:
+          command: ["mc-health"]
+        periodSeconds: 30
+        timeoutSeconds: 10
+        failureThreshold: 6

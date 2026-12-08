@@ -1,0 +1,77 @@
+{{- if .Values.worlds.survival.enabled }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-survival
+  labels:
+    {{- include "minecraft.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ .Release.Name }}-survival-service
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name | quote }}
+      app.kubernetes.io/component: "paper"
+      world: "survival"
+  template:
+    metadata:
+      labels:
+        {{- include "minecraft.labels" . | nindent 8 }}
+        app.kubernetes.io/component: "paper"
+        world: "survival"
+    spec:
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: paper
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+          ports:
+            - name: minecraft
+              containerPort: 25565
+              protocol: TCP
+          env:
+            - name: EULA
+              value: {{ .Values.minecraft.eula | quote }}
+            - name: VERSION
+              value: {{ .Values.minecraft.version | quote }}
+            - name: TYPE
+              value: {{ .Values.minecraft.type | quote }}
+            - name: PAPER_BUILD
+              value: {{ .Values.minecraft.paperBuild | quote }}
+            - name: MODE
+              value: {{ .Values.worlds.survival.gamemode | quote }}
+            - name: INIT_MEMORY
+              value: {{ .Values.worlds.survival.jvm.initialMemory | quote }}
+            - name: MAX_MEMORY
+              value: {{ .Values.worlds.survival.jvm.maxMemory | quote }}
+            - name: ONLINE_MODE
+              value: "false"
+            - name: ENABLE_RCON
+              value: "false"
+            - name: MOTD
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Release.Name }}-settings
+                  key: motd
+            - name: PAPER_CONFIG_REPO
+              value: {{ .Values.minecraft.configRepo | quote }}
+          resources:
+            {{- toYaml .Values.worlds.survival.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          {{- toYaml .Values.worlds.survival.probes | nindent 10 }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: {{ .Values.worlds.survival.storage.storageClass | quote }}
+        resources:
+          requests:
+            storage: {{ .Values.worlds.survival.storage.size | quote }}
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain 
+  
+{{- end }}

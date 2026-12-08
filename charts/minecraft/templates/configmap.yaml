@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-settings
+  labels:
+    {{- include "minecraft.labels" . | nindent 4 }}
+data:
+  motd: {{ .Values.platform.motd | quote }}
