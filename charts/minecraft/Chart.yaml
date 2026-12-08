@@ -4,4 +4,4 @@ description: Project for deploying and managing minecraft server in k8s
 
 type: application
 
-version: 0.3.0
+version: 0.4.0

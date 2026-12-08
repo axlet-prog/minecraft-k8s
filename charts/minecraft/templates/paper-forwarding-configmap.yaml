@@ -1,0 +1,27 @@
+{{- if .Values.velocity.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-paper-forwarding
+  labels:
+    {{- include "minecraft.labels" . | nindent 4 }}
+data:
+  forwarding.json: |
+    {
+      "patches": [
+        {
+          "file": "/data/config/paper-global.yml",
+          "ops": [
+            {"$set": {"path": "$.proxies.velocity.enabled", "value": true}},
+            {"$set": {"path": "$.proxies.velocity['online-mode']", "value": {{ .Values.velocity.onlineMode | toJson }}}}
+          ]
+        },
+        {
+          "file": "/data/spigot.yml",
+          "ops": [
+            {"$set": {"path": "$.settings.bungeecord", "value": false}}
+          ]
+        }
+      ]
+    }
+{{- end }}

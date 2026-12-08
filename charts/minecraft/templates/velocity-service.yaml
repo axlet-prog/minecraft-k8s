@@ -1,0 +1,19 @@
+{{- if .Values.velocity.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-velocity-service
+  labels:
+    {{- include "minecraft.labels" . | nindent 4 }}
+    app.kubernetes.io/component: "velocity"
+spec:
+  type: {{ .Values.velocity.service.type }} 
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name | quote }}
+    app.kubernetes.io/component: "velocity"
+  ports:
+    - name: minecraft
+      port: {{ .Values.velocity.service.port }}
+      targetPort: minecraft
+      protocol: TCP
+{{- end }}

@@ -54,12 +54,32 @@ spec:
                   key: motd
             - name: PAPER_CONFIG_REPO
               value: {{ .Values.minecraft.configRepo | quote }}
+              {{- if .Values.velocity.enabled }}
+            - name: PAPER_VELOCITY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.minecraft.forwardingSecret.name | quote }}
+                  key: {{ .Values.minecraft.forwardingSecret.key | quote }}
+            - name: PATCH_DEFINITIONS
+              value: "/patches/forwarding.json"
+              {{- end }}
           resources:
             {{- toYaml .Values.worlds.survival.resources | nindent 12 }}
           volumeMounts:
             - name: data
               mountPath: /data
+              {{- if .Values.velocity.enabled }}
+            - name: paper-forwarding
+              mountPath: /patches
+              readOnly: true
+              {{- end }}
           {{- toYaml .Values.worlds.survival.probes | nindent 10 }}
+      {{- if .Values.velocity.enabled }}
+      volumes:
+        - name: paper-forwarding
+          configMap:
+            name: {{ .Release.Name }}-paper-forwarding
+      {{- end }}  
   volumeClaimTemplates:
     - metadata:
         name: data

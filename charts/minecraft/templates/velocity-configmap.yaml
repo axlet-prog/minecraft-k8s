@@ -1,0 +1,11 @@
+{{- if .Values.velocity.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-velocity-config
+  labels:
+    {{- include "minecraft.labels" . | nindent 4 }}
+data:
+  velocity.toml: |
+    {{- tpl (.Files.Get "files/velocity.toml") . | nindent 4 }}
+{{- end }}

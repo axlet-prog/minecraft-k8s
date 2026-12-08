@@ -1,0 +1,70 @@
+{{- if .Values.velocity.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-velocity
+  labels:
+    {{- include "minecraft.labels" . | nindent 4 }}
+    app.kubernetes.io/component: "velocity"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name | quote }}
+      app.kubernetes.io/component: "velocity"
+  template:
+    metadata:
+      labels:
+        {{- include "minecraft.labels" . | nindent 8 }}
+        app.kubernetes.io/component: "velocity"
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: velocity
+          image: "{{ .Values.velocity.image.repository }}@{{ .Values.velocity.image.digest }}"
+          ports:
+            - name: minecraft
+              containerPort: 25565
+              protocol: TCP
+          env:
+            - name: TYPE
+              value: "VELOCITY"
+            - name: VELOCITY_VERSION
+              value: {{ .Values.velocity.version | quote }}
+            - name: VELOCITY_BUILD_ID
+              value: {{ .Values.velocity.build | quote }}
+            - name: MEMORY
+              value: {{ .Values.velocity.memory | quote }}
+            - name: ENABLE_RCON
+              value: "false"
+            - name: SKIP_DOWNLOAD_DEFAULTS
+              value: "true"
+            - name: SERVER_PORT
+              value: "25565"
+            
+          resources:
+            {{- toYaml .Values.velocity.resources | nindent 12 }}  
+          volumeMounts:
+            - name: velocity-data
+              mountPath: /server
+            - name: velocity-config
+              mountPath: /config
+              readOnly: true
+            - name: forwarding-secret
+              mountPath: /run/secrets/velocity
+              readOnly: true
+          {{- toYaml .Values.velocity.probes | nindent 10 }}
+  
+      volumes:
+        - name: velocity-data
+          emptyDir: {}
+        - name: velocity-config
+          configMap:
+            name: {{ .Release.Name }}-velocity-config
+        - name: forwarding-secret
+          secret:
+            secretName: {{ .Values.minecraft.forwardingSecret.name | quote }}
+            items:
+              - key: {{ .Values.minecraft.forwardingSecret.key | quote }}
+                path: forwarding.secret
+{{- end }}
