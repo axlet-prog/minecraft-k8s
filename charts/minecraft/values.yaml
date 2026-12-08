@@ -9,6 +9,9 @@ minecraft:
   paperBuild: "273"
   eula: true
   configRepo: "https://raw.githubusercontent.com/Shonz1/minecraft-default-configs/6aacbe6355508991ad47b07de8dc7ef1c49430a4"
+  forwardingSecret:
+    name: "mc-forwarding"
+    key: "forwarding.secret"
 
 worlds:
   survival:
@@ -46,3 +49,80 @@ worlds:
         periodSeconds: 30
         timeoutSeconds: 10
         failureThreshold: 6
+  creative:
+    enabled: true
+    gamemode: "creative"
+    jvm:
+      initialMemory: "512M"
+      maxMemory: "1400M"
+    resources:
+      requests:
+        cpu: "500m"
+        memory: "1536Mi"
+      limits:
+        cpu: "1500m"
+        memory: "2048Mi"
+    storage:
+      storageClass: "local-path"
+      size: "10Gi"
+    probes:
+      startupProbe:
+        exec:
+          command: ["mc-health"]
+        periodSeconds: 10
+        timeoutSeconds: 10
+        failureThreshold: 60
+      readinessProbe:
+        exec:
+          command: ["mc-health"]
+        periodSeconds: 10
+        timeoutSeconds: 10
+        failureThreshold: 3
+      livenessProbe:
+        exec:
+          command: ["mc-health"]
+        periodSeconds: 30
+        timeoutSeconds: 10
+        failureThreshold: 6
+
+velocity:
+  enabled: false
+  service:
+    type: "LoadBalancer"
+    port: 25565
+  image:
+    repository: "docker.io/itzg/mc-proxy"
+    digest: "sha256:8e49050326bd8d588830cfd7fd0b9a92e3993259f93261d926266ec2ba4adde0"
+  version: "4.3.1"
+  build: "45"
+  onlineMode: false
+  memory: "256m"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+  probes:
+    startupProbe:
+      exec:
+        command: ["/usr/bin/health.sh"]
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 60
+    readinessProbe:
+      exec:
+        command: ["/usr/bin/health.sh"]
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+    livenessProbe:
+      exec:
+        command: ["/usr/bin/health.sh"]
+      periodSeconds: 30
+      timeoutSeconds: 5
+      failureThreshold: 6
+
+networkPolicy:
+  enabled: true

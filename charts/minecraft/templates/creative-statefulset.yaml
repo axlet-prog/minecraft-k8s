@@ -1,0 +1,98 @@
+{{- if .Values.worlds.creative.enabled }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-creative
+  labels:
+    {{- include "minecraft.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ .Release.Name }}-creative-service
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name | quote }}
+      app.kubernetes.io/component: "paper"
+      world: "creative"
+  template:
+    metadata:
+      labels:
+        {{- include "minecraft.labels" . | nindent 8 }}
+        app.kubernetes.io/component: "paper"
+        world: "creative"
+    spec:
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: paper
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+          ports:
+            - name: minecraft
+              containerPort: 25565
+              protocol: TCP
+          env:
+            - name: EULA
+              value: {{ .Values.minecraft.eula | quote }}
+            - name: VERSION
+              value: {{ .Values.minecraft.version | quote }}
+            - name: TYPE
+              value: {{ .Values.minecraft.type | quote }}
+            - name: PAPER_BUILD
+              value: {{ .Values.minecraft.paperBuild | quote }}
+            - name: MODE
+              value: {{ .Values.worlds.creative.gamemode | quote }}
+            - name: INIT_MEMORY
+              value: {{ .Values.worlds.creative.jvm.initialMemory | quote }}
+            - name: MAX_MEMORY
+              value: {{ .Values.worlds.creative.jvm.maxMemory | quote }}
+            - name: ONLINE_MODE
+              value: "false"
+            - name: ENABLE_RCON
+              value: "false"
+            - name: MOTD
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Release.Name }}-settings
+                  key: motd
+            - name: PAPER_CONFIG_REPO
+              value: {{ .Values.minecraft.configRepo | quote }}
+              {{- if .Values.velocity.enabled }}
+            - name: PAPER_VELOCITY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.minecraft.forwardingSecret.name | quote }}
+                  key: {{ .Values.minecraft.forwardingSecret.key | quote }}
+            - name: PATCH_DEFINITIONS
+              value: "/patches/forwarding.json"
+              {{- end }}
+            
+          resources:
+            {{- toYaml .Values.worlds.creative.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              {{- if .Values.velocity.enabled }}
+            - name: paper-forwarding
+              mountPath: /patches
+              readOnly: true
+              {{- end }}
+          {{- toYaml .Values.worlds.creative.probes | nindent 10 }}
+      {{- if .Values.velocity.enabled }}
+      volumes:
+        - name: paper-forwarding
+          configMap:
+            name: {{ .Release.Name }}-paper-forwarding
+      {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: {{ .Values.worlds.creative.storage.storageClass | quote }}
+        resources:
+          requests:
+            storage: {{ .Values.worlds.creative.storage.size | quote }}
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain 
+  
+{{- end }}
