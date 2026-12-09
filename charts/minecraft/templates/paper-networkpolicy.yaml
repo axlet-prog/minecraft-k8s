@@ -21,4 +21,17 @@ spec:
       ports:
         - protocol: TCP
           port: 25565
+      {{- if .Values.monitoring.enabled }}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.monitoring.namespace | quote }}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: "prometheus"
+              app.kubernetes.io/instance: {{ .Values.monitoring.prometheusInstance | quote }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.monitoring.tickscope.port }}
+      {{- end }}
 {{- end }}

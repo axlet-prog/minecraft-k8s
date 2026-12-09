@@ -1,0 +1,19 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-tickscope-config
+  labels:
+    {{- include "minecraft.labels" . | nindent 4 }}
+data:
+  survival.yml: |
+    server-id: "survival"
+    bind-address: "0.0.0.0"
+    port: {{ .Values.monitoring.tickscope.port }}
+    path: "/metrics"
+  creative.yml: |
+    server-id: "creative"
+    bind-address: "0.0.0.0"
+    port: {{ .Values.monitoring.tickscope.port }}
+    path: "/metrics"
+{{- end }}

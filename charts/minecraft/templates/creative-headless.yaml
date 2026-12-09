@@ -5,6 +5,8 @@ metadata:
   name: {{ .Release.Name }}-creative-service
   labels:
     {{- include "minecraft.labels" . | nindent 4 }}
+    app.kubernetes.io/component: "paper"
+    world: "creative"
 spec:
   clusterIP: None
   selector:
@@ -16,4 +18,10 @@ spec:
       port: 25565
       targetPort: 25565
       protocol: TCP
+      {{- if .Values.monitoring.enabled }}
+    - name: metrics
+      port: {{ .Values.monitoring.tickscope.port }}
+      targetPort: {{ .Values.monitoring.tickscope.port }}
+      protocol: TCP
+      {{- end }}
 {{- end }}

@@ -63,6 +63,12 @@ spec:
             - name: PATCH_DEFINITIONS
               value: "/patches/forwarding.json"
               {{- end }}
+              {{- if .Values.monitoring.enabled }}
+            - name: PLUGINS
+              value: {{ .Values.monitoring.tickscope.jarUrl | quote }}
+            - name: SYNC_SKIP_NEWER_IN_DESTINATION
+              value: "false"
+              {{- end }}
             
           resources:
             {{- toYaml .Values.worlds.creative.resources | nindent 12 }}
@@ -74,12 +80,25 @@ spec:
               mountPath: /patches
               readOnly: true
               {{- end }}
+              {{- if .Values.monitoring.enabled }}
+            - name: tickscope-config
+              mountPath: /plugins/TickScope/config.yml
+              subPath: creative.yml
+              readOnly: true
+            {{- end }}
           {{- toYaml .Values.worlds.creative.probes | nindent 10 }}
-      {{- if .Values.velocity.enabled }}
+      {{- if or .Values.velocity.enabled .Values.monitoring.enabled }}
       volumes:
+          {{- if .Values.velocity.enabled }}
         - name: paper-forwarding
           configMap:
             name: {{ .Release.Name }}-paper-forwarding
+          {{- end }}
+          {{- if .Values.monitoring.enabled }}
+        - name: tickscope-config
+          configMap:
+            name: {{ .Release.Name }}-tickscope-config
+          {{- end }}
       {{- end }}
   volumeClaimTemplates:
     - metadata:

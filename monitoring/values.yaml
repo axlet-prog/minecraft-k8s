@@ -1,0 +1,89 @@
+prometheus:
+  prometheusSpec:
+    retention: "2d"
+    scrapeInterval: "30s"
+    resources:
+      requests:
+        cpu: "200m"
+        memory: "512Mi"
+      limits:
+        cpu: "750m"
+        memory: "1Gi"
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: "local-path"
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: "5Gi"
+
+grafana:
+  service:
+    type: ClusterIP
+  admin:
+    existingSecret: "monitoring-grafana-admin"
+    userKey: "admin-user"
+    passwordKey: "admin-password"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "300m"
+      memory: "384Mi"
+  persistence:
+    enabled: true
+    storageClassName: "local-path"
+    accessModes:
+      - ReadWriteOnce
+    size: "1Gi"
+  deploymentStrategy:
+    type: Recreate
+  sidecar:
+    resources: 
+      requests:
+        cpu: "10m"
+        memory: "64Mi"
+      limits:
+        cpu: "100m"
+        memory: "128Mi"
+
+alertmanager:
+  enabled: false
+
+prometheusOperator:
+  resources: 
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "300m"
+      memory: "256Mi"
+  prometheusConfigReloader:
+    resources: 
+      requests:
+        cpu: "10m"
+        memory: "32Mi"
+      limits:
+        cpu: "100m"
+        memory: "64Mi"
+
+kube-state-metrics:
+  resources: 
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "200m"
+      memory: "128Mi"
+
+prometheus-node-exporter:
+  resources: 
+    requests:
+      cpu: "20m"
+      memory: "32Mi"
+    limits:
+      cpu: "100m"
+      memory: "128Mi"

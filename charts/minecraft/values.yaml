@@ -1,5 +1,5 @@
 platform:
-  motd: "Hello "
+  motd: "Survival + Creative — upgrade test"
 image:
   repository: "docker.io/itzg/minecraft-server"
   digest: "sha256:b660e538bf8b25ea4a2608d667fab21e11c381cba66c85477bb466191b90f620"
@@ -86,10 +86,10 @@ worlds:
         failureThreshold: 6
 
 velocity:
-  enabled: false
+  enabled: true
   service:
     type: "LoadBalancer"
-    port: 25565
+    port: 30565
   image:
     repository: "docker.io/itzg/mc-proxy"
     digest: "sha256:8e49050326bd8d588830cfd7fd0b9a92e3993259f93261d926266ec2ba4adde0"
@@ -126,3 +126,13 @@ velocity:
 
 networkPolicy:
   enabled: true
+
+monitoring:
+  enabled: true
+  tickscope:
+    jarUrl: "https://github.com/gzimbric/TickScope/releases/download/v2.1.0/TickScope-2.1.0.jar"
+    port: 9101
+  namespace: "monitoring"
+  prometheusInstance: "monitoring-kube-prometheus-prometheus"
+  release: "monitoring"
+  scrapeInterval: "30s"
