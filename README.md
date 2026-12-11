@@ -257,12 +257,6 @@ kubectl -n minecraft get pods,sts,deploy,svc,pvc,servicemonitor
 kubectl -n minecraft get svc mc-velocity-service
 ```
 
-На исходном учебном стенде отдельно подтверждён внешний маршрут:
-
-```text
-sergeyhook.ru:30567 → VM 192.168.1.137:30565 → Velocity:25565
-```
-
 Перенаправление на внешней сети не создаётся этим Chart. Это пример проверенного стенда, а не адрес, который автоматически появится при клонировании проекта. Порты Paper `25565`, metrics `9101` и RCON наружу не публикуются.
 
 ### Grafana
@@ -278,7 +272,7 @@ kubectl -n monitoring port-forward service/monitoring-grafana \
 
 ```bash
 ssh -p 47 -N -o ExitOnForwardFailure=yes \
-  -L 127.0.0.1:3000:127.0.0.1:3000 student@sergeyhook.ru
+  -L 127.0.0.1:3000:127.0.0.1:3000 ...@...
 ```
 
 После этого открой `http://127.0.0.1:3000`, войди как `admin` с заданным паролем и выбери **Minecraft Worlds — Git**. Оба процесса должны оставаться запущенными. При пересоздании выбранного Grafana Pod port-forward потребуется запустить повторно.
